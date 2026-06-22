@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Dashboard</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #eef2f7;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 30px;
+}
+
+/* PLUS BUTTON */
+.add-btn {
+  width: 55px;
+  height: 55px;
+  background: #333;
+  color: white;
+  font-size: 28px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* CENTER AREA */
+.main {
+  height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1 {
+  margin-bottom: 30px;
+}
+
+/* CARDS */
+.dashboard {
+  display: flex;
+  gap: 25px;
+}
+
+.card {
+  width: 180px;
+  height: 180px;
+  border-radius: 15px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-weight: bold;
+  text-align: center;
+  transition: 0.3s;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.blue { background: #007BFF; }
+.green { background: #28a745; }
+.red { background: #dc3545; }
+
+/* DROPDOWN CONTENT */
+.dropdown-content {
+  position: absolute;
+  top: 190px;
+  left: 0;
+  width: 220px;
+  background: white;
+  color: black;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  display: none;
+  padding: 10px;
+  text-align: left;
+  z-index: 10;
+}
+
+.dropdown-content ul {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.dropdown-content li {
+  margin: 6px 0;
+}
+
+/* POPUP */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-content {
+  background: white;
+  padding: 25px;
+  width: 400px;
+  border-radius: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.submit-btn {
+  background: #007BFF;
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.close-btn {
+  float: right;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="add-btn" onclick="openPopup()">+</div>
+</div>
+
+<!-- CENTER CONTENT -->
+<div class="main">
+  <h1>User Dashboard</h1>
+
+  <div class="dashboard">
+
+    <!-- TOTAL -->
+    <div class="card blue" onclick="toggle(this)">
+      Total Problems
+      <div class="dropdown-content">
+        <ul>
+          <li>Login issue</li>
+          <li>Payment failed</li>
+          <li>Page error</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RESOLVED -->
+    <div class="card green" onclick="toggle(this)">
+      Resolved
+      <div class="dropdown-content">
+        <ul>
+          <li>Password reset</li>
+          <li>Server fix</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REMAINING -->
+    <div class="card red" onclick="toggle(this)">
+      Remaining
+      <div class="dropdown-content">
+        <ul>
+          <li>UI bug</li>
+          <li>Slow load</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- POPUP -->
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+
+    <span class="close-btn" onclick="closePopup()">✖</span>
+
+    <h2>Raise New Issue</h2>
+
+    <input type="text" placeholder="Full Name">
+    <input type="text" placeholder="Employee ID">
+    <input type="text" placeholder="SAP User ID">
+    <input type="email" placeholder="Email ID">
+    <input type="text" placeholder="Mobile Number">
+
+    <!-- ISSUE DROPDOWN -->
+    <select id="issueType">
+      <option value="">Select Issue</option>
+      <option>Forget Password</option>
+      <option>Account Blocked</option>
+      <option>Access Issue</option>
+      <option>Others</option>
+    </select>
+
+    <!-- DESCRIPTION -->
+    <textarea id="description" placeholder="Enter issue description..." rows="3"></textarea>
+
+    <!-- SAP SYSTEM -->
+    <div class="row-group">
+      <label>SAP System:</label>
+      <div class="horizontal-options">
+        <label><input type="radio" name="sap"> DEV</label>
+        <label><input type="radio" name="sap"> QA</label>
+        <label><input type="radio" name="sap"> PROD</label>
+      </div>
+    </div>
+
+    <!-- APPLICATION -->
+    <div class="row-group">
+      <label>Application:</label>
+      <div class="horizontal-options">
+        <label><input type="radio" name="app"> FIORI</label>
+        <label><input type="radio" name="app"> GUI</label>
+        <label><input type="radio" name="app"> WEB</label>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="validateForm()">Submit</button>
+
+  </div>
+</div>
+
+<script>
+function toggle(card) {
+  const content = card.querySelector(".dropdown-content");
+
+  document.querySelectorAll(".dropdown-content").forEach(c => {
+    if (c !== content) c.style.display = "none";
+  });
+
+  content.style.display =
+    content.style.display === "block" ? "none" : "block";
+}
+
+function openPopup() {
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+</script>
+
+</body>
+</html>
